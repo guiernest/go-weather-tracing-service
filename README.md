@@ -119,7 +119,3 @@ internal/telemetry/
 
 - Fahrenheit: \(F = C \times 1{,}8 + 32\)
 - Kelvin: \(K = C + 273\) (conforme especificação do projeto)
-
-## Licença
-
-Uso educacional / demonstração.
