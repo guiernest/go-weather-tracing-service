@@ -1,0 +1,40 @@
+services:
+  zipkin:
+    image: openzipkin/zipkin:3.4
+    ports:
+      - "9411:9411"
+
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.96.0
+    command: ["--config=/etc/otelcol-contrib/config.yaml"]
+    volumes:
+      - ./otel-collector.yaml:/etc/otelcol-contrib/config.yaml:ro
+    ports:
+      - "4317:4317"
+      - "4318:4318"
+    depends_on:
+      - zipkin
+
+  service-b:
+    build:
+      context: .
+      dockerfile: Dockerfile.service-b
+    environment:
+      HTTP_ADDR: ":8081"
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
+      WEATHER_API_KEY: ${WEATHER_API_KEY}
+    depends_on:
+      - otel-collector
+
+  service-a:
+    build:
+      context: .
+      dockerfile: Dockerfile.service-a
+    ports:
+      - "8080:8080"
+    environment:
+      HTTP_ADDR: ":8080"
+      SERVICE_B_URL: http://service-b:8081/weather
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
+    depends_on:
+      - service-b
